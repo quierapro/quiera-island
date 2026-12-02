@@ -323,6 +323,8 @@ impl Default for Calendar {
 pub struct Agents {
     pub approve: bool,
     pub claude_asked: bool,
+    /// Watches local Antigravity sessions in `~/.gemini/antigravity/brain`.
+    pub antigravity: bool,
     /// Shows how much of each AI's usage limits is used.
     pub usage: bool,
     /// A sound when an agent has finished, or waits for its user.
@@ -334,6 +336,7 @@ impl Default for Agents {
         Self {
             approve: true,
             claude_asked: false,
+            antigravity: false,
             usage: true,
             sound: true,
         }

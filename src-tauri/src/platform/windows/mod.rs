@@ -27,7 +27,8 @@ mod webview;
 
 pub use agent_pipe::{send_agent_message, serve_agent_pipe};
 pub use agent_window::{
-    agent_window, focus_window, process_running, short_path, window_in_front, window_title,
+    agent_window, find_antigravity_window, focus_window, process_running, short_path,
+    window_in_front, window_title,
 };
 pub use autostart::set_autostart;
 pub use bluetooth::start_bluetooth_watch;

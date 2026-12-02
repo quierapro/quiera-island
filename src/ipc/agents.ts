@@ -101,6 +101,7 @@ export type HookStatus = "on" | "off" | "missing" | "unreadable";
 export interface AgentsStatus {
   claude: HookStatus;
   codex: HookStatus;
+  antigravity: HookStatus;
 }
 
 export const getAgentSessions = () => invoke<AgentSession[]>("agents_sessions");
