@@ -421,7 +421,10 @@ export const en: Messages = {
       enabledHint: "Windows notifications land in the 🔔 tab. Nothing is stored or sent.",
       peek: "Announce them on the island",
       peekLabel: "Announce notifications",
-      peekHint: "A 5 s peek for each notification. Never in Do not disturb.",
+      peekHint: "A 5 s peek for each notification.",
+      announceInDnd: "Show during Do not disturb",
+      announceInDndLabel: "Show during Do not disturb",
+      announceInDndHint: "Keep announcing notifications on the island when Windows Do not disturb is on — handy if you use it to hide native banners.",
     },
     clipboard: {
       clipboard: "Clipboard",

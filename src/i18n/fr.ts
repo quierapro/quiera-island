@@ -426,7 +426,10 @@ export const fr = {
       enabledHint: "Les notifications de Windows arrivent dans l'onglet 🔔. Rien n'est enregistré ni envoyé.",
       peek: "Les annoncer sur l'île",
       peekLabel: "Annoncer les notifications",
-      peekHint: "Un aperçu de 5 s à chaque notification. Jamais en mode « Ne pas déranger ».",
+      peekHint: "Un aperçu de 5 s à chaque notification.",
+      announceInDnd: "Afficher en mode « Ne pas déranger »",
+      announceInDndLabel: "Afficher en mode « Ne pas déranger »",
+      announceInDndHint: "Continue d'annoncer les notifications sur l'île quand Windows est en mode « Ne pas déranger » — utile pour masquer les bannières système.",
     },
     clipboard: {
       clipboard: "Presse-papiers",

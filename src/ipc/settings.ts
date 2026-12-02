@@ -44,7 +44,7 @@ export interface Settings {
   agents: { approve: boolean; claudeAsked: boolean; usage: boolean; sound: boolean };
   launcher: { enabled: boolean; shortcut: Shortcut; indexFiles: boolean };
   media: { lyrics: boolean; netease: boolean; lyricsOffsetMs: number };
-  notifications: { enabled: boolean; peek: boolean };
+  notifications: { enabled: boolean; peek: boolean; announceInDnd: boolean };
   clipboard: { enabled: boolean };
   peeks: { power: boolean; audioDevice: boolean; bluetooth: boolean; capsLock: boolean; volume: boolean };
   shelf: { keep: boolean };
@@ -67,7 +67,7 @@ export const DEFAULT_SETTINGS: Settings = {
   agents: { approve: true, claudeAsked: false, usage: true, sound: true },
   launcher: { enabled: true, shortcut: "Alt+Espace", indexFiles: true },
   media: { lyrics: true, netease: false, lyricsOffsetMs: 0 },
-  notifications: { enabled: true, peek: true },
+  notifications: { enabled: true, peek: true, announceInDnd: false },
   clipboard: { enabled: true },
   peeks: { power: true, audioDevice: true, bluetooth: true, capsLock: true, volume: true },
   shelf: { keep: false },

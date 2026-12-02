@@ -235,6 +235,8 @@ pub struct Notifications {
     pub enabled: bool,
     /// Announces each one on the island (else only in the tab).
     pub peek: bool,
+    /// Still announces on the island when Windows Do Not Disturb is on.
+    pub announce_in_dnd: bool,
 }
 
 impl Default for Notifications {
@@ -242,6 +244,7 @@ impl Default for Notifications {
         Self {
             enabled: true,
             peek: true,
+            announce_in_dnd: false,
         }
     }
 }
