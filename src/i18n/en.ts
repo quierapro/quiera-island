@@ -101,6 +101,7 @@ export const en: Messages = {
     batteryLow: "Battery low",
     capsLock: "Caps Lock",
     copied: "Copied",
+    downloaded: "Downloaded",
     update: (version) => `Update ${version}`,
     updateHow: "Quiera icon › Install",
   },
@@ -449,6 +450,9 @@ export const en: Messages = {
       volume: "Volume",
       volumeHint: "When the volume changes.",
       volumeLabel: "Volume peek",
+      downloads: "Downloads",
+      downloadsHint: "When a browser download finishes in your Downloads folder.",
+      downloadsLabel: "Downloads peek",
     },
     updates: {
       title: "Updates",

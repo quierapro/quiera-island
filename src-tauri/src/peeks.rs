@@ -84,6 +84,9 @@ pub enum SystemPeek {
         body: String,
         icon: Option<String>,
     },
+    /// A browser download finished.
+    #[serde(rename_all = "camelCase")]
+    Download { name: String },
 }
 
 /// A raw power reading from the platform.
@@ -131,6 +134,7 @@ fn wanted(peek: &SystemPeek) -> bool {
         SystemPeek::Notification { .. } => {
             settings.notifications.enabled && settings.notifications.peek
         }
+        SystemPeek::Download { .. } => settings.peeks.downloads,
     }
 }
 
@@ -162,6 +166,7 @@ fn kind_name(peek: &SystemPeek) -> &'static str {
         SystemPeek::Volume { .. } => "volume",
         SystemPeek::Copied { .. } => "copied",
         SystemPeek::Notification { .. } => "notification",
+        SystemPeek::Download { .. } => "download",
     }
 }
 

@@ -101,6 +101,7 @@ export const fr = {
     batteryLow: "Batterie faible",
     capsLock: "Verr. Maj",
     copied: "Copié",
+    downloaded: "Téléchargé",
     update: (version: string) => `Mise à jour ${version}`,
     updateHow: "Icône Quiera › Installer",
   },
@@ -454,6 +455,9 @@ export const fr = {
       volume: "Volume",
       volumeHint: "Quand le volume change.",
       volumeLabel: "Aperçu du volume",
+      downloads: "Téléchargements",
+      downloadsHint: "Quand un téléchargement se termine dans le dossier Téléchargements.",
+      downloadsLabel: "Aperçu des téléchargements",
     },
     updates: {
       title: "Mises à jour",

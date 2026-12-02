@@ -13,6 +13,7 @@ describe("completeSettings", () => {
     const settings = completeSettings(sent as never);
     expect(settings.peeks.power).toBe(false);
     expect(settings.peeks.bluetooth).toBe(true);
+    expect(settings.peeks.downloads).toBe(false);
     expect(completeSettings({ ...DEFAULT_SETTINGS, version: 3 }).version).toBe(3);
   });
 

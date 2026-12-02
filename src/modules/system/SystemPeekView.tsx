@@ -25,6 +25,8 @@ export function systemPeekSize(peek: SystemPeek | null): Size {
       return [300, 40, 20];
     case "notification":
       return [400, 60, 26];
+    case "download":
+      return [330, 44, 22];
     default:
       return [240, 38, 19];
   }
@@ -260,6 +262,22 @@ function Notification({ app, title, body, icon }: { app: string; title: string; 
   );
 }
 
+/** A browser download finished. */
+function Download({ name }: { name: string }) {
+  const t = useT().peeks;
+  return (
+    <div className="peek-row">
+      <span className="peek-icon">
+        <CheckIcon size={15} />
+      </span>
+      <span className="peek-text">
+        <span className="peek-caption">{t.downloaded}</span>
+        <span className="peek-title peek-title--ellipsis">{name}</span>
+      </span>
+    </div>
+  );
+}
+
 /** The peek for whatever the system just announced. */
 export function SystemPeekView() {
   const peek = useSystemPeek();
@@ -281,5 +299,7 @@ export function SystemPeekView() {
       return <Copied content={peek.content} preview={peek.preview} thumbnail={peek.thumbnail} />;
     case "notification":
       return <Notification app={peek.app} title={peek.title} body={peek.body} icon={peek.icon} />;
+    case "download":
+      return <Download name={peek.name} />;
   }
 }

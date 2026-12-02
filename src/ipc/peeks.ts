@@ -9,7 +9,8 @@ export type SystemPeek =
   | { kind: "update"; version: string }
   | { kind: "volume"; level: number; muted: boolean }
   | { kind: "copied"; content: "text" | "link" | "image"; preview: string; thumbnail: string | null }
-  | { kind: "notification"; id: number; app: string; title: string; body: string; icon: string | null };
+  | { kind: "notification"; id: number; app: string; title: string; body: string; icon: string | null }
+  | { kind: "download"; name: string };
 
 export function onSystemPeek(callback: (peek: SystemPeek) => void): Promise<UnlistenFn> {
   return listen<SystemPeek>("system://peek", (event) => callback(event.payload));

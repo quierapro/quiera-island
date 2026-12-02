@@ -267,6 +267,8 @@ pub struct Peeks {
     pub bluetooth: bool,
     pub caps_lock: bool,
     pub volume: bool,
+    /// Browser downloads completing in the user's Downloads folder.
+    pub downloads: bool,
 }
 
 impl Default for Peeks {
@@ -277,6 +279,7 @@ impl Default for Peeks {
             bluetooth: true,
             caps_lock: true,
             volume: true,
+            downloads: false,
         }
     }
 }
