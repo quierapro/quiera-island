@@ -1473,6 +1473,8 @@ pub fn start(app: &AppHandle) {
     let handle = app.clone();
     std::thread::spawn(move || look_for_claude(&handle));
     let handle = app.clone();
+    std::thread::spawn(move || watch_antigravity(handle));
+    let handle = app.clone();
     std::thread::spawn(move || {
         loop {
             if crate::settings::get().agents.usage
@@ -1912,6 +1914,32 @@ fn codex_status(app: &AppHandle) -> &'static str {
 pub struct Status {
     pub claude: &'static str,
     pub codex: &'static str,
+    pub antigravity: &'static str,
+}
+
+fn antigravity_brain_dir(app: &AppHandle) -> Option<PathBuf> {
+    Some(
+        app.path()
+            .home_dir()
+            .ok()?
+            .join(".gemini")
+            .join("antigravity")
+            .join("brain"),
+    )
+}
+
+fn antigravity_status(app: &AppHandle) -> &'static str {
+    let Some(dir) = antigravity_brain_dir(app) else {
+        return "missing";
+    };
+    if !dir.is_dir() {
+        return "missing";
+    }
+    if crate::settings::get().agents.antigravity {
+        "on"
+    } else {
+        "off"
+    }
 }
 
 #[tauri::command]
@@ -1919,6 +1947,7 @@ pub fn agents_status(app: AppHandle) -> Status {
     Status {
         claude: claude_status(&app),
         codex: codex_status(&app),
+        antigravity: antigravity_status(&app),
     }
 }
 
@@ -2019,6 +2048,167 @@ pub fn agents_launch(app: AppHandle, agent: String, task: String) -> Result<(), 
     crate::platform::start_in_terminal(&program, &task, &folder)?;
     log::info!("agents: {agent} started from the launcher");
     Ok(())
+}
+
+fn unquote_arg(v: &Value) -> Option<String> {
+    let raw = v.as_str()?;
+    let decoded = serde_json::from_str::<String>(raw).unwrap_or_else(|_| raw.to_owned());
+    let trimmed = decoded.trim().trim_matches('"').trim();
+    (!trimmed.is_empty()).then(|| trimmed.to_owned())
+}
+
+fn map_antigravity_tool(name: &str, args: Option<&Value>) -> (String, Option<String>, Option<String>) {
+    let arg = |k: &str| args.and_then(|a| a.get(k)).and_then(unquote_arg);
+    match name {
+        "run_command" => (
+            "Bash".to_owned(),
+            arg("toolSummary").or_else(|| arg("CommandLine")),
+            None,
+        ),
+        "read_file" => {
+            let path = arg("Path");
+            let mut target = path.as_deref().map(file_name).unwrap_or_default();
+            if !target.is_empty()
+                && let Some(start) = arg("StartLine")
+            {
+                if let Some(end) = arg("EndLine") {
+                    target = format!("{target}#L{start}-{end}");
+                } else {
+                    target = format!("{target}#L{start}");
+                }
+            }
+            ("Read".to_owned(), (!target.is_empty()).then_some(target), path)
+        }
+        "edit_file" => {
+            let path = arg("Path");
+            let target = path.as_deref().map(file_name).filter(|s| !s.is_empty());
+            ("Edit".to_owned(), target, path)
+        }
+        "write_file" => {
+            let path = arg("Path");
+            let target = path.as_deref().map(file_name).filter(|s| !s.is_empty());
+            ("Write".to_owned(), target, path)
+        }
+        "search_web" => ("WebSearch".to_owned(), arg("query"), None),
+        "update_focus" => ("Working".to_owned(), arg("focus"), None),
+        other => (other.to_owned(), None, None),
+    }
+}
+
+/// Parses one JSONL line from Antigravity's `transcript.jsonl` into `(step_index, Message)`.
+pub fn parse_antigravity_step(
+    line: &str,
+    age: Duration,
+    session_id: &str,
+    window: Option<i64>,
+) -> Option<(u64, Message)> {
+    let v: Value = serde_json::from_str(line).ok()?;
+    let step_index = v.get("step_index").and_then(Value::as_u64).unwrap_or(0);
+    let source = v.get("source").and_then(Value::as_str).unwrap_or("");
+    let kind = v.get("type").and_then(Value::as_str).unwrap_or("");
+    let status = v.get("status").and_then(Value::as_str).unwrap_or("");
+    let tool_calls = v.get("tool_calls").and_then(Value::as_array);
+    let last_tool = tool_calls.and_then(|a| a.last());
+
+    let (event, tool, target, link) = if source.starts_with("USER") {
+        ("UserPromptSubmit".to_owned(), None, None, None)
+    } else if kind == "PLANNER_RESPONSE" && status == "DONE" && last_tool.is_none() {
+        ("Stop".to_owned(), None, None, None)
+    } else if let Some(tc) = last_tool.filter(|_| age < Duration::from_secs(30)) {
+        let raw_name = tc.get("name").and_then(Value::as_str).unwrap_or("Working");
+        let (t, tgt, lnk) = map_antigravity_tool(raw_name, tc.get("args"));
+        ("PreToolUse".to_owned(), Some(t), tgt, lnk)
+    } else if age < Duration::from_secs(15) {
+        ("PreToolUse".to_owned(), (!kind.is_empty()).then(|| kind.to_owned()), None, None)
+    } else {
+        ("Stop".to_owned(), None, None, None)
+    };
+
+    Some((
+        step_index,
+        Message {
+            source: "antigravity".to_owned(),
+            event,
+            session: session_id.to_owned(),
+            cwd: "Antigravity".to_owned(),
+            tool,
+            target,
+            link,
+            window,
+            ..Default::default()
+        },
+    ))
+}
+
+fn watch_antigravity(app: AppHandle) {
+    use std::io::{Seek, SeekFrom};
+
+    let Some(brain_dir) = antigravity_brain_dir(&app) else {
+        return;
+    };
+    let mut seen: HashMap<String, (u64, String)> = HashMap::new();
+
+    loop {
+        if crate::settings::get().agents.antigravity
+            && let Ok(entries) = std::fs::read_dir(&brain_dir)
+        {
+            let now_sys = SystemTime::now();
+            for entry in entries.flatten() {
+                let path = entry.path();
+                if !path.is_dir() {
+                    continue;
+                }
+                let Some(session_id) = path.file_name().and_then(|n| n.to_str()).map(str::to_owned) else {
+                    continue;
+                };
+                let transcript = path
+                    .join(".system_generated")
+                    .join("logs")
+                    .join("transcript.jsonl");
+                let Ok(meta) = transcript.metadata() else {
+                    continue;
+                };
+                let Ok(modified) = meta.modified() else {
+                    continue;
+                };
+                let age = now_sys.duration_since(modified).unwrap_or_default();
+                if age > KEEP_DONE {
+                    continue;
+                }
+
+                let Ok(mut file) = std::fs::File::open(&transcript) else {
+                    continue;
+                };
+                let start = meta.len().saturating_sub(16 * 1024);
+                if file.seek(SeekFrom::Start(start)).is_err() {
+                    continue;
+                }
+                let mut buf = String::new();
+                if file.read_to_string(&mut buf).is_err() {
+                    continue;
+                }
+                let Some(last_line) = buf.lines().rev().find(|l| !l.trim().is_empty()) else {
+                    continue;
+                };
+                let window = crate::platform::find_antigravity_window("").map(|h| h as i64);
+                let Some((step_index, msg)) =
+                    parse_antigravity_step(last_line, age, &session_id, window)
+                else {
+                    continue;
+                };
+
+                let key = (step_index, msg.event.clone());
+                if seen.get(&session_id) == Some(&key) {
+                    continue;
+                }
+                seen.insert(session_id, key);
+                if apply(&mut sessions(), msg, now_ms()) {
+                    publish(&app);
+                }
+            }
+        }
+        std::thread::sleep(Duration::from_millis(1500));
+    }
 }
 
 #[cfg(test)]
@@ -2551,5 +2741,26 @@ mod tests {
         hook(&mut config, "q.exe");
         unhook(&mut config);
         assert_eq!(config, json!({ "theme": "dark" }));
+    }
+
+    #[test]
+    fn parses_antigravity_tool_calls_and_completion() {
+        let read_line = r#"{"step_index":12,"source":"MODEL","type":"PLANNER_RESPONSE","status":"DONE","tool_calls":[{"name":"read_file","args":{"Path":"\"C:\\dev\\settings.rs\"","StartLine":"180","EndLine":"260"}}]}"#;
+        let (step, msg) = parse_antigravity_step(read_line, Duration::from_secs(2), "s1", Some(42)).unwrap();
+        assert_eq!(step, 12);
+        assert_eq!(msg.event, "PreToolUse");
+        assert_eq!(msg.tool.as_deref(), Some("Read"));
+        assert_eq!(msg.target.as_deref(), Some("settings.rs#L180-260"));
+        assert_eq!(msg.link.as_deref(), Some(r"C:\dev\settings.rs"));
+        assert_eq!(msg.window, Some(42));
+
+        let cmd_line = r#"{"step_index":13,"source":"MODEL","type":"PLANNER_RESPONSE","status":"DONE","tool_calls":[{"name":"run_command","args":{"toolSummary":"\"Run unit tests\""}}]}"#;
+        let (_, msg) = parse_antigravity_step(cmd_line, Duration::from_secs(1), "s1", None).unwrap();
+        assert_eq!(msg.tool.as_deref(), Some("Bash"));
+        assert_eq!(msg.target.as_deref(), Some("Run unit tests"));
+
+        let done_line = r#"{"step_index":14,"source":"MODEL","type":"PLANNER_RESPONSE","status":"DONE"}"#;
+        let (_, msg) = parse_antigravity_step(done_line, Duration::from_secs(1), "s1", None).unwrap();
+        assert_eq!(msg.event, "Stop");
     }
 }

@@ -188,6 +188,10 @@ pub fn agent_window(_project: &str) -> Option<isize> {
     None
 }
 
+pub fn find_antigravity_window(_project: &str) -> Option<isize> {
+    None
+}
+
 pub fn focus_window(_window: isize) -> bool {
     false
 }

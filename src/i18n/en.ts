@@ -127,7 +127,14 @@ export const en: Messages = {
     denied: "Windows blocks the camera: Settings › Privacy & security › Camera › “Let desktop apps access your camera”.",
   },
   agents: {
-    name: (agent: string) => (agent === "claude" ? "Claude" : agent === "codex" ? "Codex" : agent),
+    name: (agent: string) =>
+      agent === "claude"
+        ? "Claude"
+        : agent === "codex"
+          ? "Codex"
+          : agent === "antigravity"
+            ? "Antigravity"
+            : agent,
     needsYou: "Needs your OK",
     asks: "Has a question",
     done: "Done",
@@ -341,6 +348,9 @@ export const en: Messages = {
       codex: "Codex",
       codexHint: "The island follows Codex like Claude Code. Once on, open Codex and trust the new hooks (/hooks, then “Trust all”).",
       codexMissing: "Codex isn't installed on this PC: its .codex folder can't be found.",
+      antigravity: "Antigravity",
+      antigravityHint: "Shows active Antigravity sessions, current tool steps and when a turn finishes.",
+      antigravityMissing: "Antigravity isn't installed on this PC: its .gemini/antigravity/brain folder can't be found.",
       phone: "Answer from your phone",
       phoneHint: "Scan the code with your phone, on the same Wi-Fi as the PC: a page lists your agents' requests, to allow or deny. Risky commands, questions and plans are answered on the PC. The link works for 8 hours.",
       phoneShow: "Show the QR code",

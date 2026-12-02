@@ -17,7 +17,7 @@ mod windows;
 #[cfg(target_os = "linux")]
 pub use linux::{
     agent_window, allow_island_camera, capabilities, dismiss_notification, file_thumbnail,
-    fixed_drives, focus_island, focus_window, install_crash_logger, island_has_focus,
+    find_antigravity_window, fixed_drives, focus_island, focus_window, install_crash_logger, island_has_focus,
     lan_addresses, launch_app, list_apps, lower_thread_priority, notifications_quiet,
     on_island_hotkey, play_system_sound, pointer, prepare_island_window, process_running,
     raise_island, read_controls, restore_focus, send_agent_message, serve_agent_pipe, set_app_mute,
@@ -32,7 +32,7 @@ pub use linux::{
 #[cfg(target_os = "macos")]
 pub use macos::{
     agent_window, allow_island_camera, capabilities, dismiss_notification, file_thumbnail,
-    fixed_drives, focus_island, focus_window, install_crash_logger, island_has_focus,
+    find_antigravity_window, fixed_drives, focus_island, focus_window, install_crash_logger, island_has_focus,
     lan_addresses, launch_app, list_apps, lower_thread_priority, notifications_quiet,
     on_island_hotkey, play_system_sound, pointer, prepare_island_window, process_running,
     raise_island, read_controls, restore_focus, send_agent_message, serve_agent_pipe, set_app_mute,
@@ -47,7 +47,7 @@ pub use macos::{
 #[cfg(target_os = "windows")]
 pub use windows::{
     agent_window, allow_island_camera, capabilities, dismiss_notification, file_thumbnail,
-    fixed_drives, focus_island, focus_window, install_crash_logger, island_has_focus,
+    find_antigravity_window, fixed_drives, focus_island, focus_window, install_crash_logger, island_has_focus,
     lan_addresses, launch_app, list_apps, lower_thread_priority, notifications_quiet,
     on_island_hotkey, play_system_sound, pointer, prepare_island_window, process_running,
     raise_island, read_controls, restore_focus, send_agent_message, serve_agent_pipe, set_app_mute,

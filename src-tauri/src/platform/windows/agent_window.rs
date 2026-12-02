@@ -222,6 +222,29 @@ pub fn agent_window(project: &str) -> Option<isize> {
     None
 }
 
+/// Finds a visible Antigravity window, preferring one whose title mentions `project`.
+pub fn find_antigravity_window(project: &str) -> Option<isize> {
+    let project = project.to_lowercase();
+    let list = processes();
+    let mut fallback: Option<HWND> = None;
+    for p in &list {
+        if !p.name.contains("antigravity") {
+            continue;
+        }
+        let found = windows_of(p.pid);
+        if let Some(&h) = found
+            .iter()
+            .find(|&&h| !project.is_empty() && title(h).to_lowercase().contains(&project))
+        {
+            return Some(h.0 as isize);
+        }
+        if fallback.is_none() {
+            fallback = found.first().copied();
+        }
+    }
+    fallback.map(|h| h.0 as isize)
+}
+
 fn hwnd(value: isize) -> HWND {
     HWND(value as *mut c_void)
 }
