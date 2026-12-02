@@ -2098,7 +2098,7 @@ fn map_antigravity_tool(name: &str, args: Option<&Value>) -> (String, Option<Str
 /// Parses one JSONL line from Antigravity's `transcript.jsonl` into `(step_index, Message)`.
 pub fn parse_antigravity_step(
     line: &str,
-    age: Duration,
+    _age: Duration,
     session_id: &str,
     window: Option<i64>,
 ) -> Option<(u64, Message)> {
@@ -2114,14 +2114,12 @@ pub fn parse_antigravity_step(
         ("UserPromptSubmit".to_owned(), None, None, None)
     } else if kind == "PLANNER_RESPONSE" && status == "DONE" && last_tool.is_none() {
         ("Stop".to_owned(), None, None, None)
-    } else if let Some(tc) = last_tool.filter(|_| age < Duration::from_secs(30)) {
+    } else if let Some(tc) = last_tool {
         let raw_name = tc.get("name").and_then(Value::as_str).unwrap_or("Working");
         let (t, tgt, lnk) = map_antigravity_tool(raw_name, tc.get("args"));
         ("PreToolUse".to_owned(), Some(t), tgt, lnk)
-    } else if age < Duration::from_secs(15) {
-        ("PreToolUse".to_owned(), (!kind.is_empty()).then(|| kind.to_owned()), None, None)
     } else {
-        ("Stop".to_owned(), None, None, None)
+        ("PostToolUse".to_owned(), None, None, None)
     };
 
     Some((
@@ -2755,11 +2753,16 @@ mod tests {
         assert_eq!(msg.window, Some(42));
 
         let cmd_line = r#"{"step_index":13,"source":"MODEL","type":"PLANNER_RESPONSE","status":"DONE","tool_calls":[{"name":"run_command","args":{"toolSummary":"\"Run unit tests\""}}]}"#;
-        let (_, msg) = parse_antigravity_step(cmd_line, Duration::from_secs(1), "s1", None).unwrap();
+        let (_, msg) = parse_antigravity_step(cmd_line, Duration::from_secs(45), "s1", None).unwrap();
+        assert_eq!(msg.event, "PreToolUse");
         assert_eq!(msg.tool.as_deref(), Some("Bash"));
         assert_eq!(msg.target.as_deref(), Some("Run unit tests"));
 
-        let done_line = r#"{"step_index":14,"source":"MODEL","type":"PLANNER_RESPONSE","status":"DONE"}"#;
+        let generic_line = r#"{"step_index":14,"source":"MODEL","type":"GENERIC","status":"DONE"}"#;
+        let (_, msg) = parse_antigravity_step(generic_line, Duration::from_secs(20), "s1", None).unwrap();
+        assert_eq!(msg.event, "PostToolUse");
+
+        let done_line = r#"{"step_index":15,"source":"MODEL","type":"PLANNER_RESPONSE","status":"DONE"}"#;
         let (_, msg) = parse_antigravity_step(done_line, Duration::from_secs(1), "s1", None).unwrap();
         assert_eq!(msg.event, "Stop");
     }
