@@ -4,6 +4,7 @@ mod apply;
 mod calendar;
 mod clipboard;
 mod controls;
+mod downloads;
 mod files;
 mod i18n;
 mod icon_cache;
@@ -132,6 +133,7 @@ pub fn run() {
             peeks::start(app.handle());
             clipboard::start(app.handle());
             notifications::start(app.handle());
+            downloads::start(app.handle());
             launcher::start(app.handle());
             island::start_shortcut(app.handle());
             files::start();

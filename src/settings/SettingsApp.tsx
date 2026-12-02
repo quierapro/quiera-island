@@ -713,6 +713,9 @@ function Peeks({ settings, save }: { settings: Settings; save: ReturnType<typeof
       <Row title={t.volume} description={t.volumeHint}>
         <Toggle label={t.volumeLabel} on={p.volume} onChange={(on) => set({ volume: on })} />
       </Row>
+      <Row title={t.downloads} description={t.downloadsHint}>
+        <Toggle label={t.downloadsLabel} on={p.downloads} onChange={(on) => set({ downloads: on })} />
+      </Row>
     </Group>
   );
 }

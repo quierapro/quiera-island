@@ -46,7 +46,7 @@ export interface Settings {
   media: { lyrics: boolean; netease: boolean; lyricsOffsetMs: number };
   notifications: { enabled: boolean; peek: boolean };
   clipboard: { enabled: boolean };
-  peeks: { power: boolean; audioDevice: boolean; bluetooth: boolean; capsLock: boolean; volume: boolean };
+  peeks: { power: boolean; audioDevice: boolean; bluetooth: boolean; capsLock: boolean; volume: boolean; downloads: boolean };
   shelf: { keep: boolean };
 }
 
@@ -69,7 +69,7 @@ export const DEFAULT_SETTINGS: Settings = {
   media: { lyrics: true, netease: false, lyricsOffsetMs: 0 },
   notifications: { enabled: true, peek: true },
   clipboard: { enabled: true },
-  peeks: { power: true, audioDevice: true, bluetooth: true, capsLock: true, volume: true },
+  peeks: { power: true, audioDevice: true, bluetooth: true, capsLock: true, volume: true, downloads: false },
   shelf: { keep: false },
 };
 
