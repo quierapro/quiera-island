@@ -670,6 +670,14 @@ function Notifications({ settings, save }: { settings: Settings; save: ReturnTyp
       <Row title={t.peek} disabled={!n.enabled} description={t.peekHint}>
         <Toggle label={t.peekLabel} on={n.peek} disabled={!n.enabled} onChange={(on) => set({ peek: on })} />
       </Row>
+      <Row title={t.announceInDnd} disabled={!n.enabled || !n.peek} description={t.announceInDndHint}>
+        <Toggle
+          label={t.announceInDndLabel}
+          on={n.announceInDnd}
+          disabled={!n.enabled || !n.peek}
+          onChange={(on) => set({ announceInDnd: on })}
+        />
+      </Row>
     </Group>
   );
 }
