@@ -18,6 +18,7 @@ mod media;
 mod network;
 mod notifications;
 mod peeks;
+mod performance;
 mod process;
 mod share;
 mod sound;
@@ -53,6 +54,7 @@ pub use notifications::{
     dismiss_notification, launch_app, notifications_quiet, start_notification_watch,
 };
 pub use peeks::start_peek_watch;
+pub(crate) use performance::{launch_task_manager, sample_performance};
 pub use process::{lower_thread_priority, start_in_terminal, wait_for_process_exit};
 pub use share::share_files;
 pub use sound::play_system_sound;
@@ -66,6 +68,7 @@ pub fn capabilities() -> Capabilities {
     Capabilities {
         island_window: true,
         media: true,
+        performance: true,
         ..Capabilities::none("windows")
     }
 }

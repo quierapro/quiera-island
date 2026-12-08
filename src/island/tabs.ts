@@ -19,6 +19,7 @@ export const TABS: readonly TabDef[] = [
   { id: "calendar", when: "content", hideable: true },
   { id: "agents", when: "content", hideable: true },
   { id: "controls", when: "always", hideable: true },
+  { id: "performance", when: "always", hideable: true },
   { id: "mirror", when: "always", hideable: true },
   { id: "notifications", when: "content", hideable: true },
   { id: "shelf", when: "content", hideable: true },

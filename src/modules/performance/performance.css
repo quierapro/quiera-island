@@ -1,0 +1,52 @@
+.perf {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: auto;
+  padding: 2px 16px 12px;
+  color: var(--text-1);
+  font: 12px var(--font-ui);
+  font-variant-numeric: tabular-nums;
+  scrollbar-width: thin;
+}
+.perf > * { flex-shrink: 0; }
+.perf button {
+  border: 0;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.perf button:focus-visible { outline: 2px solid #86bcff; outline-offset: -2px; }
+.perf-resources { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
+.perf-resource {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+  padding: 6px 8px;
+  border-radius: 10px;
+  text-align: left;
+  background: #19191d;
+}
+.perf-resource span, .perf small, .perf-processes > strong { color: var(--text-2); font-size: 10.5px; }
+.perf-resource strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.perf-resource[aria-pressed="true"] { background: #203044; box-shadow: inset 0 0 0 1px #456888; }
+.perf-head, .perf-actions, .perf-processes li { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.perf-head { margin-top: 8px; }
+.perf-head strong, .perf-processes li span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.perf-head small, .perf-processes li span:last-child { flex: none; }
+.perf-readings { display: flex; flex-wrap: wrap; gap: 2px 12px; margin: 2px 0; font-size: 11px; color: #94c7ff; }
+.perf-readings span + span { color: #88dcc1; }
+.perf-chart { display: block; flex: 1 0 38px; width: 100%; min-height: 38px; height: 38px; }
+.perf-chart path { fill: none; stroke: #86bcff; stroke-width: 1.7; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.perf-chart .perf-grid { stroke: #28282d; stroke-width: 1; }
+.perf-chart .perf-sent { stroke: #88dcc1; stroke-dasharray: 3 2; }
+.perf-processes { margin-top: 5px; }
+.perf-processes ol { list-style: none; margin: 2px 0 0; padding: 0; }
+.perf-processes small { display: block; margin-top: 2px; }
+.perf-processes li { font-size: 11px; line-height: 1.4; }
+.perf-actions { justify-content: flex-end; flex-wrap: wrap; margin-top: 7px; }
+.perf-actions button { background: #202025; border-radius: 8px; padding: 4px 8px; font-size: 11px; }
+.perf-actions button:hover, .perf-resource:hover { filter: brightness(1.25); }
+.perf-pin { white-space: nowrap; font: 600 11px var(--font-ui); font-variant-numeric: tabular-nums; color: var(--text-1); }
+.perf-pin span { color: var(--text-2); }

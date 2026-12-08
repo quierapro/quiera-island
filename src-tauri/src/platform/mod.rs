@@ -14,6 +14,9 @@ mod macos;
 #[cfg(target_os = "windows")]
 mod windows;
 
+#[cfg(target_os = "windows")]
+pub(crate) use windows::{launch_task_manager, sample_performance};
+
 #[cfg(target_os = "linux")]
 pub use linux::{
     agent_window, allow_island_camera, capabilities, dismiss_notification, file_thumbnail,
@@ -128,6 +131,7 @@ pub struct Capabilities {
     pub media: bool,
     pub volume: bool,
     pub power: bool,
+    pub performance: bool,
 }
 
 impl Capabilities {
@@ -138,6 +142,7 @@ impl Capabilities {
             media: false,
             volume: false,
             power: false,
+            performance: false,
         }
     }
 }
@@ -156,7 +161,8 @@ mod tests {
                 "islandWindow": false,
                 "media": false,
                 "volume": false,
-                "power": false
+                "power": false,
+                "performance": false
             })
         );
     }

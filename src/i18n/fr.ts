@@ -1,6 +1,7 @@
 /** French: the source of every text in the interface (see `./index.ts`). */
 export const fr = {
   tabs: {
+    performance: "Performances",
     playing: "Lecture",
     clock: "Heure",
     controls: "Contrôles",
@@ -12,6 +13,25 @@ export const fr = {
     mirror: "Miroir",
     agents: "Agents",
     settings: "Réglages de Quiera",
+  },
+  performance: {
+    cpu: "CPU",
+    memory: "Mémoire",
+    gpu: "GPU",
+    network: "Réseau",
+    receive: "Réception",
+    send: "Envoi",
+    collecting: "Mesure…",
+    unavailable: "Indisponible",
+    history: "60 dernières s",
+    processes: "Processus les plus actifs",
+    taskManager: "Gestionnaire des tâches",
+    openTaskManager: "Ouvrir le Gestionnaire des tâches",
+    pin: "Épingler à l’horloge",
+    unpin: "Désépingler de l’horloge",
+    clearPin: "Effacer la mesure épinglée",
+    openFailed: "Impossible d’ouvrir le Gestionnaire des tâches",
+    pinFailed: "Impossible d’enregistrer l’épinglage",
   },
   time: {
     justNow: "à l'instant",

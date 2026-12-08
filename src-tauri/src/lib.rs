@@ -13,6 +13,7 @@ mod lyrics;
 mod media;
 mod notifications;
 mod peeks;
+mod performance;
 mod platform;
 mod protocol;
 mod recovery;
@@ -176,6 +177,8 @@ pub fn run() {
             island::island_shortcut_held,
             island::island_shortcut_recording,
             system::get_fullscreen,
+            performance::performance_snapshot,
+            performance::open_task_manager,
             media::get_media,
             media::media_play_pause,
             media::media_select,

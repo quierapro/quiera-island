@@ -1,4 +1,5 @@
 import { invoke } from "@tauri-apps/api/core";
+import type { Metric } from "./performance";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 
 export type Shortcut = "Alt+Espace" | "Ctrl+Alt+Espace" | "Ctrl+Maj+Espace" | "Alt+Q";
@@ -38,6 +39,7 @@ export interface Settings {
   };
   /** The island's tabs: their order (empty: the default one) and the hidden ones. */
   tabs: { order: string[]; hidden: string[] };
+  performance: { pin: Metric | null };
   /** iCal links (secret), and how long before a meeting the island says so. */
   calendar: { links: string[]; remindMinutes: number };
   /** AI agents: answering their permissions from the island; Claude Code offered once. */
@@ -63,6 +65,7 @@ export const DEFAULT_SETTINGS: Settings = {
   version: 1,
   general: { startWithWindows: false, screen: null, hideInFullscreen: true, openOnHover: true, passThrough: true, islandShortcut: { ctrl: true, alt: true, shift: false, win: false, key: 0x49, label: "Ctrl+Alt+I", double: false }, motion: "system", checkUpdates: true, language: "system" },
   tabs: { order: [], hidden: [] },
+  performance: { pin: null },
   calendar: { links: [], remindMinutes: 10 },
   agents: { approve: true, claudeAsked: false, usage: true, sound: true },
   launcher: { enabled: true, shortcut: "Alt+Espace", indexFiles: true },

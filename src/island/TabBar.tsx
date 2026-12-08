@@ -40,6 +40,8 @@ export function tabFace(id: Tab, labels: Messages["tabs"], hasMedia: boolean): {
       return { label: labels.agents, icon: <AgentsIcon size={17} /> };
     case "controls":
       return { label: labels.controls, icon: <SlidersIcon size={17} /> };
+    case "performance":
+      return { label: labels.performance, icon: <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true"><path d="M2 13h5l3-8 4 14 3-8 2 2h3" /></svg> };
     case "mirror":
       return { label: labels.mirror, icon: <MirrorIcon size={17} /> };
     case "notifications":
