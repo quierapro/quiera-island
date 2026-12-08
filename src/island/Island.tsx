@@ -27,6 +27,9 @@ import { notificationsContentSize } from "../modules/notifications/format";
 import { NotificationsView } from "../modules/notifications/NotificationsView";
 import { startNotifications, useNotifications } from "../modules/notifications/store";
 import { ControlsView } from "../modules/controls/ControlsView";
+import { idlePinSize, PerformancePin, PerformanceView } from "../modules/performance/PerformanceView";
+import type { Metric } from "../ipc/performance";
+import { useCapabilities } from "../ipc/capabilities";
 import { controlsContentSize } from "../modules/controls/format";
 import { useControls, useControlsRefresh, useOutputsOpen } from "../modules/controls/store";
 import { Launcher } from "../modules/launcher/Launcher";
@@ -128,6 +131,7 @@ function viewFor(
   state: { tab: Tab; dragging: boolean; peekId: string | null; welcome: boolean; timer: boolean; timerSet: boolean },
   calendar: { meeting: CalendarEvent | null; shown: boolean; coming: readonly CalendarEvent[] },
   agents: AgentsView,
+  pin: Metric | null,
   hasMedia: boolean,
   onLauncherRows: (rows: number) => void,
 ): { key: string; content: ReactNode } {
@@ -138,7 +142,15 @@ function viewFor(
     case "hidden":
       return { key: surface, content: null };
     case "idle":
-      return { key: surface, content: <IdleClock /> };
+      return {
+        key: surface,
+        content: pin ? (
+          <div className="clock-with-pin">
+            <IdleClock />
+            <PerformancePin metric={pin} />
+          </div>
+        ) : <IdleClock />,
+      };
     case "activity":
       if (welcome) return { key: "activity:welcome", content: <WelcomePill /> };
       if (timer) return { key: "activity:timer", content: <TimerActivity /> };
@@ -177,6 +189,7 @@ function viewFor(
       if (tab === "clipboard") return { key: "expanded:clipboard", content: <ClipboardView /> };
       if (tab === "notifications") return { key: "expanded:notifications", content: <NotificationsView /> };
       if (tab === "controls") return { key: "expanded:controls", content: <ControlsView /> };
+      if (tab === "performance") return { key: "expanded:performance", content: <PerformanceView /> };
       if (welcome) return { key: "expanded:welcome", content: <WelcomeTour /> };
       return hasMedia ? { key: "expanded:media", content: <MediaExpanded /> } : { key: "expanded:clock", content: <ClockPanel /> };
   }
@@ -205,6 +218,13 @@ export function Island() {
   useEffect(() => () => controller.dispose(), [controller]);
 
   const settings = useSettings();
+  const caps = useCapabilities();
+  const hiddenTabs = caps.performance ? settings.tabs.hidden : [...settings.tabs.hidden, "performance"];
+  const performanceEnabled = !hiddenTabs.includes("performance");
+  const pin = performanceEnabled ? settings.performance.pin : null;
+  useEffect(() => {
+    if (!performanceEnabled && state.tab === "performance") dispatch({ type: "tab.select", tab: "home" });
+  }, [performanceEnabled, state.tab]);
   const systemReduced = useReducedMotion() ?? false;
   const motionSetting = settings.general.motion;
   const reducedMotion = motionSetting === "reduced" || (motionSetting === "system" && systemReduced);
@@ -476,7 +496,7 @@ export function Island() {
   };
   /** The open island is at least as wide as its tab bar (the tabs, and the settings at the end). */
   const tabsWidth = (counts: Partial<Record<Tab, number>>) =>
-    TAB_BAR_PADDING + (orderTabs(settings.tabs.order).filter((def) => tabShown(def, state.tab, counts[def.id] ?? 0, settings.tabs.hidden)).length + 1) * TAB_SLOT;
+    TAB_BAR_PADDING + (orderTabs(settings.tabs.order).filter((def) => tabShown(def, state.tab, counts[def.id] ?? 0, hiddenTabs)).length + 1) * TAB_SLOT;
 
   // Buttons on the closed island (a permission, an offer, a way back to a
   // terminal): hovering them must not open the island under the pointer.
@@ -528,6 +548,7 @@ export function Island() {
   const showTabs = surface === "expanded";
   useControlsRefresh(surface === "expanded", surface === "expanded" && state.tab === "controls");
   let size = mediaSize(surface, media.state, lyricsKind(lyrics));
+  if (surface === "idle" && pin) size = idlePinSize(pin);
   if (surface === "peek" && state.peek?.id.startsWith(SYSTEM_PEEK_PREFIX)) size = systemPeekSize(systemPeek);
   if (surface === "launcher") size = launcherSize(launcherRows);
   if (surface === "activity" && welcoming) size = WELCOME_PILL_SIZE;
@@ -539,7 +560,9 @@ export function Island() {
   if (surface === "peek" && state.peek?.id === AGENTS_OFFER_PEEK) size = AGENTS_OFFER_SIZE;
   if (surface === "expanded") {
     const [w, h, r] =
-      state.tab === "mirror"
+      state.tab === "performance"
+        ? [460, 295, 26]
+        : state.tab === "mirror"
         ? MIRROR_SIZE
         : state.tab === "calendar"
         ? agendaSize(byDay(coming, Date.now()).length, coming.length)
@@ -584,6 +607,7 @@ export function Island() {
       onShow: () => dispatch({ type: "close" }),
       offer: offer && { state: offer, onConnect: () => answerOffer(true), onLater: () => answerOffer(false) },
     },
+    pin,
     hasMedia,
     setLauncherRows,
   );
@@ -618,7 +642,7 @@ export function Island() {
                 counts={tabCounts}
                 badges={{ agents: agentSessions.filter(needsYou).length }}
                 order={settings.tabs.order}
-                hidden={settings.tabs.hidden}
+                hidden={hiddenTabs}
                 onSelect={(tab) => dispatch({ type: "tab.select", tab })}
               />
             </motion.div>

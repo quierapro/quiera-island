@@ -34,6 +34,7 @@ A Dynamic Island for Windows: an island at the top of your screen for music and 
 - **Shelf**: drop files on the island, drag them out again later, or send them to a phone: a QR code opens them on the local network (any phone, no app, link valid 10 minutes), or Windows' Share panel.
 - **Clipboard**: keeps what you copied during the session. Never written to disk, and copies marked private by password managers are skipped.
 - **Controls**: Wi-Fi, Bluetooth, audio output, master and per-app volume.
+- **Performance**: view CPU, memory, GPU and network activity over the last minute, inspect the three busiest CPU or memory processes, or open Windows Task Manager. Pin one reading beside the idle clock. GPU readings depend on driver support.
 
 **AI agents** (Claude Code, Codex)
 - See what each agent is doing, when it waits for you and when it's done, with a sound if you want.

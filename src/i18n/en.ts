@@ -3,6 +3,7 @@ import type { Messages } from "./index";
 
 export const en: Messages = {
   tabs: {
+    performance: "Performance",
     playing: "Playing",
     clock: "Clock",
     controls: "Controls",
@@ -14,6 +15,25 @@ export const en: Messages = {
     mirror: "Mirror",
     agents: "Agents",
     settings: "Quiera settings",
+  },
+  performance: {
+    cpu: "CPU",
+    memory: "Memory",
+    gpu: "GPU",
+    network: "Network",
+    receive: "Receive",
+    send: "Send",
+    collecting: "Collecting…",
+    unavailable: "Unavailable",
+    history: "Last 60 s",
+    processes: "Top processes",
+    taskManager: "Task Manager",
+    openTaskManager: "Open Task Manager",
+    pin: "Pin to clock",
+    unpin: "Unpin from clock",
+    clearPin: "Clear pinned reading",
+    openFailed: "Couldn’t open Task Manager",
+    pinFailed: "Couldn’t save pin",
   },
   time: {
     justNow: "just now",

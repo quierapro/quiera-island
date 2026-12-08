@@ -1,4 +1,5 @@
 import { invoke } from "@tauri-apps/api/core";
+import { useEffect, useState } from "react";
 
 /**
  * What the running platform supports, as reported by the backend
@@ -11,6 +12,7 @@ export interface Capabilities {
   media: boolean;
   volume: boolean;
   power: boolean;
+  performance: boolean;
 }
 
 export type Feature = Exclude<keyof Capabilities, "platform">;
@@ -22,6 +24,7 @@ export const NO_CAPABILITIES: Capabilities = {
   media: false,
   volume: false,
   power: false,
+  performance: false,
 };
 
 export function isSupported(caps: Capabilities, feature: Feature): boolean {
@@ -30,4 +33,16 @@ export function isSupported(caps: Capabilities, feature: Feature): boolean {
 
 export async function fetchCapabilities(): Promise<Capabilities> {
   return invoke<Capabilities>("get_capabilities");
+}
+
+export function useCapabilities(): Capabilities {
+  const [caps, setCaps] = useState(NO_CAPABILITIES);
+  useEffect(() => {
+    let mounted = true;
+    fetchCapabilities().then((value) => {
+      if (mounted) setCaps(value);
+    }).catch(() => {});
+    return () => { mounted = false; };
+  }, []);
+  return caps;
 }

@@ -2,6 +2,11 @@ import { describe, expect, it } from "vitest";
 import { completeSettings, DEFAULT_SETTINGS } from "./settings";
 
 describe("completeSettings", () => {
+  it("leaves the idle clock unpinned for existing installations", () => {
+    expect(completeSettings({ version: 1 }).performance.pin).toBeNull();
+    expect(completeSettings({ performance: { pin: "network" } }).performance.pin).toBe("network");
+  });
+
   it("fills a section an older backend does not send", () => {
     const { calendar, ...older } = DEFAULT_SETTINGS;
     expect(calendar).toBeDefined();

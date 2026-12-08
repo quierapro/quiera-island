@@ -18,6 +18,15 @@
   padding-bottom: 4px;
 }
 
+.clock-with-pin {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  font-variant-numeric: tabular-nums;
+}
+
 .clock-panel-time {
   font-family: var(--font-display);
   font-size: 32px;

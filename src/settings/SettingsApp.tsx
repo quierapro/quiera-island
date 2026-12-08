@@ -14,6 +14,7 @@ import { updateSettings, useSettings } from "./store";
 import { localeOf, useLang, useT } from "../i18n";
 import type { Tab } from "../machine/island-machine";
 import { orderTabs, TABS } from "../island/tabs";
+import { useCapabilities } from "../ipc/capabilities";
 import { tabFace } from "../island/TabBar";
 
 const ignore = () => {};
@@ -297,19 +298,23 @@ function Grip() {
 function Tabs({ settings, save }: { settings: Settings; save: ReturnType<typeof useSave>["save"] }) {
   const messages = useT();
   const t = messages.settings.tabs;
+  const { performance } = useCapabilities();
   const saved = settings.tabs.order.join();
-  const arrange = () => orderTabs(settings.tabs.order).map((def) => def.id).filter((id) => id !== "home");
+  const arrange = () => orderTabs(settings.tabs.order)
+    .map((def) => def.id)
+    .filter((id) => id !== "home" && (id !== "performance" || performance));
   const [order, setOrder] = useState<Tab[]>(arrange);
   const latest = useRef(order);
   latest.current = order;
   // Changed elsewhere (another window): follow.
-  useEffect(() => setOrder(arrange()), [saved]);
+  useEffect(() => setOrder(arrange()), [saved, performance]);
   const hidden = settings.tabs.hidden;
   const commit = () =>
     save((s) => {
-      // Ids this version does not know (a plugin's) keep their place at the end.
-      const unknown = s.tabs.order.filter((id) => !TABS.some((def) => def.id === id));
-      return { ...s, tabs: { ...s.tabs, order: ["home", ...latest.current, ...unknown] } };
+      // Retain entries this platform cannot arrange, including plugin tabs.
+      const order = ["home", ...latest.current];
+      const unavailable = s.tabs.order.filter((id) => !order.includes(id));
+      return { ...s, tabs: { ...s.tabs, order: [...order, ...unavailable] } };
     });
   const show = (id: Tab, on: boolean) =>
     save((s) => {
@@ -349,6 +354,13 @@ function Tabs({ settings, save }: { settings: Settings; save: ReturnType<typeof 
         </Reorder.Group>
       </Group>
       <p className="tab-hint">{t.hint}</p>
+      {performance && settings.performance.pin && (
+        <div className="tab-pin-clear">
+          <button className="button" onClick={() => save((s) => ({ ...s, performance: { pin: null } }))}>
+            {messages.performance.clearPin}
+          </button>
+        </div>
+      )}
     </>
   );
 }

@@ -25,6 +25,7 @@ pub struct Settings {
     pub version: u32,
     pub general: General,
     pub tabs: Tabs,
+    pub performance: Performance,
     pub calendar: Calendar,
     pub agents: Agents,
     pub launcher: Launcher,
@@ -41,6 +42,7 @@ impl Default for Settings {
             version: VERSION,
             general: General::default(),
             tabs: Tabs::default(),
+            performance: Performance::default(),
             calendar: Calendar::default(),
             agents: Agents::default(),
             launcher: Launcher::default(),
@@ -51,6 +53,21 @@ impl Default for Settings {
             shelf: Shelf::default(),
         }
     }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum PerformanceMetric {
+    Cpu,
+    Memory,
+    Gpu,
+    Network,
+}
+
+#[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Performance {
+    pub pin: Option<PerformanceMetric>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
@@ -536,6 +553,7 @@ mod tests {
         let mut settings = Settings::default();
         settings.launcher.shortcut = Shortcut::AltQ;
         settings.media.netease = true;
+        settings.performance.pin = Some(PerformanceMetric::Memory);
         settings.tabs.order = vec!["timer".into(), "home".into(), "plugin:weather".into()];
         settings.tabs.hidden = vec!["clipboard".into()];
         write(&path, &settings).unwrap();
@@ -546,6 +564,7 @@ mod tests {
         let read_back = read(&path);
         assert!(!read_back.general.open_on_hover);
         assert!(read_back.general.hide_in_fullscreen);
+        assert_eq!(read_back.performance.pin, None);
         assert_eq!(read_back.version, VERSION);
         std::fs::remove_dir_all(path.parent().unwrap()).unwrap();
     }
